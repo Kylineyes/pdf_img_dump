@@ -1,0 +1,45 @@
+[package]
+name = "pdf_img_dump"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+authors = ["Kylineyes"]
+license = "MIT"
+description = "PDF 转图片与内嵌图片提取工具，支持 CLI 与 MCP"
+readme = "README.md"
+repository = "https://github.com/Kylineyes/pdf_img_dump"
+
+[[bin]]
+name = "pdf-img-dump"
+path = "src/main.rs"
+
+[lib]
+name = "pdf_img_dump"
+path = "src/lib.rs"
+
+[dependencies]
+anyhow = "1"
+thiserror = "2"
+clap = { version = "4", features = ["derive", "wrap_help"] }
+glob = "0.3"
+rayon = "1"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+pdfium-render = { version = "0.9", features = ["pdfium_latest", "image_025", "thread_safe"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "io-std", "io-util"] }
+rmcp = { version = "3", features = ["server", "transport-io", "macros"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[build-dependencies]
+ureq = "2"
+flate2 = "1"
+tar = "0.4"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
+
