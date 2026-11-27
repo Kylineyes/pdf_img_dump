@@ -1,24 +1,21 @@
 // pdfium 动态库定位与进程内单例。
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::OnceLock;
 
 use pdfium_render::prelude::Pdfium;
 
 use crate::error::{AppError, Result};
 
-/// 相对工程根部的动态库候选路径。
-const RELATIVE_CANDIDATES: [&str; 5] = [
-    "vendor/pdfium/bin/pdfium.dll",
-    "vendor/pdfium/bin/libpdfium.so",
-    "vendor/pdfium/bin/libpdfium.dylib",
-    "vendor/pdfium/lib/pdfium.dll",
-    "vendor/pdfium/lib/libpdfium.so",
-];
+/// 动态库文件名候选。
+const LIB_NAMES: [&str; 3] = ["pdfium.dll", "libpdfium.so", "libpdfium.dylib"];
+
+/// 相对目录候选；空字符串表示与可执行文件同目录。
+const SUB_DIRS: [&str; 3] = ["", "vendor/pdfium/bin", "vendor/pdfium/lib"];
 
 /// 查找 pdfium 动态库路径。
 ///
-/// 依次检查环境变量 PDFIUM_DYNAMIC_LIB_PATH、编译期工程根下的 vendor 目录、
-/// 以及当前工作目录下的 vendor 目录。
+/// 依次检查环境变量 PDFIUM_DYNAMIC_LIB_PATH，可执行文件目录、编译期工程根、当前工作目录
+/// 下的同名动态库与 vendor 子目录，便于发布包把动态库放在可执行文件旁边。
 pub fn pdfium_library_path() -> Option<PathBuf> {
     if let Some(value) = std::env::var_os("PDFIUM_DYNAMIC_LIB_PATH") {
         let path = PathBuf::from(value);
@@ -27,12 +24,23 @@ pub fn pdfium_library_path() -> Option<PathBuf> {
         }
     }
 
-    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
-    for base in [manifest, Path::new(".")] {
-        for relative in RELATIVE_CANDIDATES {
-            let candidate = base.join(relative);
-            if candidate.is_file() {
-                return Some(candidate);
+    let mut roots: Vec<PathBuf> = Vec::new();
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            roots.push(dir.to_path_buf());
+        }
+    }
+    roots.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")));
+    roots.push(PathBuf::from("."));
+
+    for root in &roots {
+        for sub in SUB_DIRS {
+            let base = if sub.is_empty() { root.clone() } else { root.join(sub) };
+            for name in LIB_NAMES {
+                let candidate = base.join(name);
+                if candidate.is_file() {
+                    return Some(candidate);
+                }
             }
         }
     }

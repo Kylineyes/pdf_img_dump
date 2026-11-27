@@ -19,6 +19,17 @@ bash scripts/build.sh # Linux
 
 脚本会依次执行格式检查、clippy、测试、构建，把二进制复制到 dist，最后 cargo clean 清理中间产物。
 
+## 版本
+`pdf-img-dump --version` 输出程序版本，与发布 tag 对齐（例如 tag v0.2.0 对应 0.2.0）。
+
+## 发布产物
+推送形如 v0.2.0 的 tag 会触发 GitHub Actions，构建并把三个包上传到该 tag 的 Release 页：
+- pdf-img-dump-linux-amd64.tar.gz
+- pdf-img-dump-linux-arm64.tar.gz
+- pdf-img-dump-windows-amd64.zip
+
+每个包内含对应平台的可执行文件与 pdfium 动态库，解压即可运行。
+
 ## 基本用法
 ```bash
 # 单个文件，整页栅格化为 png

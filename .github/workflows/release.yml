@@ -3,7 +3,10 @@ name: release
 on:
   push:
     tags:
-      - 'v*.*.*'
+      - "v*.*.*"
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -11,12 +14,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: windows-latest
-            target: x86_64-pc-windows-msvc
-            artifact: pdf-img-dump.exe
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
-            artifact: pdf-img-dump
+            bin: pdf-img-dump
+            asset: pdf-img-dump-linux-amd64.tar.gz
+          - os: ubuntu-latest
+            target: aarch64-unknown-linux-gnu
+            bin: pdf-img-dump
+            asset: pdf-img-dump-linux-arm64.tar.gz
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bin: pdf-img-dump.exe
+            asset: pdf-img-dump-windows-amd64.zip
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -33,6 +42,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
+          targets: ${{ matrix.target }}
+      - name: 安装 aarch64 交叉链接器
+        if: contains(matrix.target, "aarch64")
+        run: sudo apt-get update && sudo apt-get install -y gcc-aarch64-linux-gnu
+      - name: 配置交叉编译链接器
+        if: contains(matrix.target, "aarch64")
+        run: echo "CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc" >> $GITHUB_ENV
       - name: 格式检查
         run: cargo fmt --all -- --check
       - name: 静态检查
@@ -40,10 +56,44 @@ jobs:
       - name: 测试
         run: cargo test --all
       - name: 构建
-        run: cargo build --release
+        run: cargo build --release --target ${{ matrix.target }}
+      - name: 打包产物
+        shell: bash
+        run: |
+          set -e
+          mkdir -p pkg
+          cp "target/${{ matrix.target }}/release/${{ matrix.bin }}" pkg/
+          for dir in "vendor/pdfium/${{ matrix.target }}" "vendor/pdfium"; do
+            for lib in pdfium.dll libpdfium.so libpdfium.dylib; do
+              if [ -f "$dir/bin/$lib" ]; then cp "$dir/bin/$lib" pkg/; fi
+              if [ -f "$dir/lib/$lib" ]; then cp "$dir/lib/$lib" pkg/; fi
+            done
+          done
+          cp LICENSE pkg/ || true
+          cp README.md pkg/ || true
+          case "${{ matrix.asset }}" in
+            *.zip) (cd pkg && 7z a "../${{ matrix.asset }}" . > /dev/null) ;;
+            *.tar.gz) tar -czf "${{ matrix.asset }}" -C pkg . ;;
+          esac
+          ls -l "${{ matrix.asset }}"
       - name: 上传产物
         uses: actions/upload-artifact@v4
         with:
-          name: pdf-img-dump-${{ matrix.target }}
-          path: target/release/${{ matrix.artifact }}
+          name: ${{ matrix.asset }}
+          path: ${{ matrix.asset }}
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: 发布到 Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
+          name: ${{ github.ref_name }}
 
