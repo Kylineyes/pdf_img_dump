@@ -16,9 +16,9 @@ pub fn pad_width(count: usize) -> usize {
     digits
 }
 
-/// 生成 {stem}_{补零序号}.{ext} 形式的图片文件名。
-pub fn image_filename(stem: &str, index: usize, width: usize, ext: &str) -> String {
-    format!("{stem}_{index:0width$}.{ext}", width = width)
+/// 生成 {补零序号}.{ext} 形式的图片文件名。
+pub fn image_filename(index: usize, width: usize, ext: &str) -> String {
+    format!("{index:0width$}.{ext}", width = width)
 }
 
 /// 计算某个 PDF 的输出目录：多文件时写入 base/stem，单文件时直接用 base。

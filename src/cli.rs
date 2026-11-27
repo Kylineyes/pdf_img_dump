@@ -58,7 +58,7 @@ pub struct ConvertArgs {
     #[arg(short = 'p', long = "password", value_name = "PASSWORD")]
     pub password: Option<String>,
 
-    /// 处理模式：rasterize 整页栅格化，extract 提取内嵌图片
+    /// 处理模式：rasterize=整页栅格化成图片，extract=提取页面内嵌图片
     #[arg(
         short = 'm',
         long = "mode",
@@ -100,7 +100,7 @@ pub struct ConvertArgs {
     #[arg(short = 'j', long = "jobs", value_name = "N", default_value_t = 0)]
     pub jobs: usize,
 
-    /// 增加输出详细程度，可重复（-vv 更详细）
+    /// 增加输出详细程度，可重复：-v 输出调试，-vv 更详细
     #[arg(short = 'v', long = "verbose", action = ArgAction::Count)]
     pub verbose: u8,
 }

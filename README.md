@@ -41,16 +41,16 @@ pdf-img-dump --help
 | --pattern | 目录匹配规则，默认 *.pdf |
 | -r, --recursive | 递归子目录 |
 | -p, --password | 作用于全部文件的密码 |
-| -m, --mode | rasterize 或 extract，默认 rasterize |
+| -m, --mode | 处理模式：rasterize=整页栅格化成图片，extract=提取页面内嵌图片，默认 rasterize |
 | -f, --format | jpg、png、webp，默认 png，仅模式 A |
 | -q, --quality | 1 到 100，默认 90，仅 jpg |
 | -o, --output | 输出目录，默认 output |
 | --no-overwrite | 目标存在则跳过 |
 | -j, --jobs | 并发数，默认逻辑核数 |
-| -v, --verbose | 可重复，提高输出级别 |
+| -v, --verbose | 可重复：每多一个 -v 提高一级（-v 输出调试，-vv 更详细） |
 
 ## 输出规则
-- 命名 {stem}_{序号}.{ext}，序号从 1 开始，按该文件输出总数的位数补零。
+- 命名 {序号}.{ext}，序号从 1 开始，按该文件输出总数的位数补零（如 01.png、001.jpg）。
 - 单文件直接写入输出目录；多文件写入 输出目录/{stem}/。
 - 图片固定 300dpi、RGB，alpha 平铺白底。
 - 单文件失败会跳过并继续，末尾汇总，任一失败退出码为 1。

@@ -43,10 +43,6 @@ pub fn render_file(
         .map_err(|e| AppError::PdfOpen(e.to_string()))?;
 
     let page_count = document.pages().len() as usize;
-    let stem = pdf
-        .file_stem()
-        .map(|value| value.to_string_lossy().to_string())
-        .unwrap_or_else(|| String::from("output"));
 
     let mut result = FileResult {
         source: pdf.to_path_buf(),
@@ -87,7 +83,7 @@ pub fn render_file(
                     .map_err(|e| format!("第 {page_number} 页位图转换失败: {e}"))?;
                 let rgb = flatten_white(&image);
 
-                let file_name = image_filename(&stem, page_number, width, ext);
+                let file_name = image_filename(page_number, width, ext);
                 let target = out_dir.join(&file_name);
                 if !opts.overwrite && target.exists() {
                     return Ok(PageOutcome::Skipped);

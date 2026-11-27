@@ -20,9 +20,9 @@ fn pad_width_counts_digits() {
 
 #[test]
 fn image_filename_pads_index() {
-    assert_eq!(image_filename("doc", 1, 1, "png"), "doc_1.png");
-    assert_eq!(image_filename("doc", 5, 2, "jpg"), "doc_05.jpg");
-    assert_eq!(image_filename("doc", 12, 3, "webp"), "doc_012.webp");
+    assert_eq!(image_filename(1, 1, "png"), "1.png");
+    assert_eq!(image_filename(5, 2, "jpg"), "05.jpg");
+    assert_eq!(image_filename(12, 3, "webp"), "012.webp");
 }
 
 #[test]

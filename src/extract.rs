@@ -105,8 +105,6 @@ struct ExportScope<'a, 'doc> {
     document: &'a PdfDocument<'doc>,
     /// 当前文件的目标目录。
     out_dir: &'a Path,
-    /// 当前文件去掉扩展名后的名字。
-    stem: &'a str,
     /// 序号补零宽度。
     width: usize,
     /// 当前图片在整个文件中的序号，从 1 开始。
@@ -124,8 +122,7 @@ struct ExportScope<'a, 'doc> {
 impl ExportScope<'_, '_> {
     /// 按序号与格式拼出目标文件路径。
     fn target_path(&self, ext: &str) -> PathBuf {
-        self.out_dir
-            .join(image_filename(self.stem, self.index, self.width, ext))
+        self.out_dir.join(image_filename(self.index, self.width, ext))
     }
 }
 
@@ -165,11 +162,6 @@ pub fn extract_file(
         fs::create_dir_all(out_dir)?;
     }
 
-    let stem = pdf
-        .file_stem()
-        .map(|value| value.to_string_lossy().into_owned())
-        .unwrap_or_else(|| String::from("page"));
-
     let pages = document.pages();
     let mut index = 0usize;
 
@@ -208,7 +200,6 @@ pub fn extract_file(
             let scope = ExportScope {
                 document: &document,
                 out_dir,
-                stem: &stem,
                 width,
                 index,
                 page_number: usize::try_from(page_index).map_or(1, |value| value + 1),
