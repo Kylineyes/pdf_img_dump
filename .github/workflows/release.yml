@@ -1,0 +1,49 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            artifact: pdf-img-dump.exe
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            artifact: pdf-img-dump
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 校验 tag 位于 main
+        shell: bash
+        run: |
+          git fetch origin main --depth=1 || true
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" "origin/main"; then
+            echo "tag 不在 main 上" >&2
+            exit 1
+          fi
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: 格式检查
+        run: cargo fmt --all -- --check
+      - name: 静态检查
+        run: cargo clippy --all-targets -- -D warnings
+      - name: 测试
+        run: cargo test --all
+      - name: 构建
+        run: cargo build --release
+      - name: 上传产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: pdf-img-dump-${{ matrix.target }}
+          path: target/release/${{ matrix.artifact }}
+
