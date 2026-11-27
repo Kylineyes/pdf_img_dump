@@ -44,10 +44,10 @@ jobs:
           components: rustfmt, clippy
           targets: ${{ matrix.target }}
       - name: 安装 aarch64 交叉链接器
-        if: contains(matrix.target, "aarch64")
+        if: contains(matrix.target, 'aarch64')
         run: sudo apt-get update && sudo apt-get install -y gcc-aarch64-linux-gnu
       - name: 配置交叉编译链接器
-        if: contains(matrix.target, "aarch64")
+        if: contains(matrix.target, 'aarch64')
         run: echo "CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc" >> $GITHUB_ENV
       - name: 格式检查
         run: cargo fmt --all -- --check
