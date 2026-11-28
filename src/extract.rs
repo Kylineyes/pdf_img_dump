@@ -18,6 +18,9 @@ use crate::output::{encode_image, flatten_white};
 use crate::pdfium_ctx::pdfium;
 use crate::progress::Reporter;
 
+/// extract 模式不重采样，元数据统一写 300dpi，与 --dpi 无关。
+const EXTRACT_META_DPI: u32 = 300;
+
 /// 内嵌图片可以原样保留的编码格式。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RawImageFormat {
@@ -281,7 +284,7 @@ fn export_image_object(
             return Ok(ExportOutcome::Skipped);
         }
 
-        write_raw_image(&path, &raw, format, scope.opts.dpi).map_err(|err| err.to_string())?;
+        write_raw_image(&path, &raw, format, EXTRACT_META_DPI).map_err(|err| err.to_string())?;
 
         scope
             .reporter
@@ -337,7 +340,7 @@ fn decode_to_png(
 
     encode_image(&rgb, OutputFormat::Png, opts.quality, path)?;
 
-    write_dpi_png(path, opts.dpi)
+    write_dpi_png(path, EXTRACT_META_DPI)
 }
 
 /// 把 pdfium 打开错误映射为应用错误，密码错误单独区分。

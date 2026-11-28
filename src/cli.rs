@@ -88,6 +88,16 @@ pub struct ConvertArgs {
     )]
     pub quality: u8,
 
+    /// 渲染分辨率：300 表示 300dpi，72 表示与 PDF 页面尺寸 1:1，仅 rasterize 模式有效
+    #[arg(
+        short = 'd',
+        long = "dpi",
+        value_name = "DPI",
+        default_value_t = DEFAULT_DPI,
+        value_parser = clap::value_parser!(u32).range(1..=2400)
+    )]
+    pub dpi: u32,
+
     /// 输出目录
     #[arg(short = 'o', long = "output", value_name = "DIR", default_value = "output")]
     pub output: PathBuf,
@@ -123,7 +133,7 @@ impl ConvertArgs {
             output_dir: self.output.clone(),
             overwrite: !self.no_overwrite,
             jobs: resolve_jobs(self.jobs),
-            dpi: DEFAULT_DPI,
+            dpi: self.dpi,
         })
     }
 }
@@ -133,7 +143,7 @@ pub fn parse_to_options(args: &ConvertArgs) -> Result<ConvertOptions> {
     args.to_options()
 }
 
-/// 统一固定 300dpi，与计划书一致。
+/// 默认渲染分辨率 300dpi；72 表示与 PDF 页面尺寸 1:1。
 pub const DEFAULT_DPI: u32 = 300;
 
 /// 解析并发数：0 表示自动取逻辑核数，其余原样返回。

@@ -49,6 +49,9 @@ pub struct ConvertPdfParams {
     /// 并发线程数，0 表示按逻辑核数。
     #[serde(default)]
     pub jobs: usize,
+    /// 渲染分辨率，仅 rasterize 有效；72 表示与 PDF 页面尺寸 1:1。
+    #[serde(default = "default_dpi")]
+    pub dpi: u32,
 }
 
 /// pattern 默认值。
@@ -74,6 +77,11 @@ fn default_quality() -> u8 {
 /// output 默认值。
 fn default_output() -> String {
     String::from("output")
+}
+
+/// dpi 默认值。
+fn default_dpi() -> u32 {
+    300
 }
 
 /// overwrite 默认值。
@@ -116,6 +124,9 @@ rasterize 模式整页栅格化为 jpg/png/webp（固定 300dpi），extract 模
         if !(1..=100).contains(&p.quality) {
             return Err(format!("quality 必须在 1 到 100 之间，当前为 {}", p.quality));
         }
+        if !(1..=2400).contains(&p.dpi) {
+            return Err(format!("dpi 必须在 1 到 2400 之间，当前为 {}", p.dpi));
+        }
         let mode = Mode::parse(&p.mode).map_err(|err| err.to_string())?;
         let format = OutputFormat::parse(&p.format).map_err(|err| err.to_string())?;
         let opts = ConvertOptions {
@@ -129,7 +140,7 @@ rasterize 模式整页栅格化为 jpg/png/webp（固定 300dpi），extract 模
             output_dir: PathBuf::from(&p.output),
             overwrite: p.overwrite,
             jobs: p.jobs,
-            dpi: 300,
+            dpi: p.dpi,
         };
         // engine::run 为同步阻塞实现，放到阻塞线程池执行以免占用异步运行时线程。
         let report = tokio::task::spawn_blocking(move || engine::run(&opts, 0))

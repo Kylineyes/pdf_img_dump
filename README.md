@@ -7,7 +7,7 @@
 - 构建阶段会自动下载预编译 pdfium 到 vendor/pdfium；下载失败只告警，可用环境变量 PDFIUM_DYNAMIC_LIB_PATH 手动指定动态库。
 
 ## 处理模式
-- rasterize（整页栅格化）：把每页渲染成图片，可选 jpg、png、webp，固定 300dpi 彩色 RGB。
+- rasterize（整页栅格化）：把每页渲染成图片，可选 jpg、png、webp，默认 300dpi 彩色 RGB，可用 --dpi 调整（72 = 与 PDF 页面尺寸 1:1）。
 - extract（提取内嵌图片）：把页面里的内嵌图片按页序导出，保留原格式、不重采样，只补写 300dpi 元数据。
 
 ## 构建指令
@@ -59,6 +59,7 @@ pdf-img-dump --help
 | -m, --mode | 处理模式：rasterize=整页栅格化成图片，extract=提取页面内嵌图片，默认 rasterize |
 | -f, --format | jpg、png、webp，默认 png，仅 rasterize 模式有效 |
 | -q, --quality | 1 到 100，默认 90，仅 jpg |
+| -d, --dpi | 渲染分辨率，默认 300；72 表示与 PDF 页面尺寸 1:1，仅 rasterize 模式有效 |
 | -o, --output | 输出目录，默认 output |
 | --no-overwrite | 目标存在则跳过 |
 | -j, --jobs | 并发数，默认逻辑核数 |
@@ -67,7 +68,7 @@ pdf-img-dump --help
 ## 输出规则
 - 命名 {序号}.{ext}，序号从 1 开始，按该文件输出总数的位数补零（如 01.png、001.jpg）。
 - 单文件直接写入输出目录；多文件写入 输出目录/{stem}/。
-- rasterize 输出固定 300dpi、RGB，alpha 平铺白底；extract 原样保留像素与编码。
+- rasterize 默认 300dpi（可被 --dpi 覆盖）、RGB，alpha 平铺白底；extract 原样保留像素与编码，元数据固定 300dpi。
 - 单文件失败会跳过并继续，末尾汇总，任一失败退出码为 1。
 
 ## MCP

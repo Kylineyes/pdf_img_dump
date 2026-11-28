@@ -39,6 +39,7 @@ pdf-img-dump -i <输入> [选项]
 | -m, --mode | rasterize 或 extract | rasterize |
 | -f, --format | jpg、png、webp，仅 rasterize 模式有效 | png |
 | -q, --quality | JPEG 质量 1 到 100，仅 jpg 有效 | 90 |
+| -d, --dpi | 渲染分辨率，仅 rasterize 有效；72 表示与 PDF 页面尺寸 1:1 | 300 |
 | -o, --output | 输出目录 | ./output |
 | --no-overwrite | 输出已存在则跳过 | 关闭（即默认覆盖） |
 | -j, --jobs | 并发线程数 | 逻辑核数 |
@@ -58,7 +59,7 @@ pdf-img-dump -i case/report.pdf -f jpg -q 85 -j 4
 
 ## rasterize 与 extract 的差异
 
-- rasterize（整页栅格化）：把每页按 300/72 缩放渲染为位图，统一转成 RGB，透明区域平铺白底，
+- rasterize（整页栅格化）：把每页按 dpi/72 缩放渲染为位图（默认 300dpi，可用 -d 调整），统一转成 RGB，透明区域平铺白底，
   再编码为 jpg、png 或无损 webp。适合需要与原始版面完全一致的场景，可用 -f 选格式、-q 调 JPEG 质量。
 - extract（提取内嵌图片）：遍历页面对象，按页序与对象序提取内嵌图片，保留原始编码，不重采样；
   只补写 300dpi 元数据。不支持的编码会跳过并告警，适合从 PDF 中回收原始素材图片。
@@ -66,7 +67,8 @@ pdf-img-dump -i case/report.pdf -f jpg -q 85 -j 4
 
 ## 输出规格与补零规则
 
-- rasterize 固定 300dpi 渲染；extract 不重采样，只给原始图片补写 300dpi 元数据。
+- rasterize 默认按 300dpi 渲染，-d/--dpi 可改；72 表示与 PDF 页面尺寸 1:1。
+- extract 不重采样，只给原始图片补写 300dpi 元数据，与 --dpi 无关。
 - 文件命名格式为 {序号}.{ext}，序号从 1 开始。
 - 序号按该文件输出图片总数的位数补零：例如共 12 张则为 01、02……12；共 3 张则为 1、2、3。
 - 单文件输入直接写入输出目录；多文件输入每个 PDF 写入 输出目录/{stem}/ 子目录，避免同名冲突。
@@ -75,7 +77,7 @@ pdf-img-dump -i case/report.pdf -f jpg -q 85 -j 4
 
 MCP 子命令以 stdio 传输启动，注册工具 convert_pdf，参数与 CLI 一一对应
 （input 必填；pattern 默认 *.pdf；recursive；password；mode 取 rasterize 或 extract；
-format 取 jpg/png/webp；quality 1 到 100；output 默认 output；overwrite 默认 true；jobs 默认 0）。
+format 取 jpg/png/webp；quality 1 到 100；dpi 默认 300；output 默认 output；overwrite 默认 true；jobs 默认 0）。
 返回 JSON 摘要包含每个文件的 source、out_dir、images、skipped、errors，以及整批 succeeded 与 failed。
 
 ```json

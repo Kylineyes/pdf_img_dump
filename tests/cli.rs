@@ -22,6 +22,7 @@ fn args_with(input: Option<&str>) -> ConvertArgs {
         mode: String::from("rasterize"),
         format: String::from("png"),
         quality: 90,
+        dpi: DEFAULT_DPI,
         output: PathBuf::from("output"),
         no_overwrite: false,
         jobs: 0,
@@ -42,6 +43,7 @@ fn defaults_match_spec() {
     assert_eq!(a.mode, "rasterize");
     assert_eq!(a.format, "png");
     assert_eq!(a.quality, 90);
+    assert_eq!(a.dpi, DEFAULT_DPI);
     assert_eq!(a.output, PathBuf::from("output"));
     assert!(!a.no_overwrite);
     assert_eq!(a.jobs, 0);
@@ -64,6 +66,8 @@ fn long_and_short_flags_equivalent() {
         "jpg",
         "--quality",
         "55",
+        "--dpi",
+        "144",
         "--output",
         "out",
         "--jobs",
@@ -84,6 +88,8 @@ fn long_and_short_flags_equivalent() {
         "jpg",
         "-q",
         "55",
+        "-d",
+        "144",
         "-o",
         "out",
         "-j",
@@ -94,7 +100,7 @@ fn long_and_short_flags_equivalent() {
     assert_eq!(long.convert, short.convert);
 }
 
-/// 参数到 ConvertOptions 的映射必须完整，含 overwrite 取反与固定 300dpi。
+/// 参数到 ConvertOptions 的映射必须完整，含 overwrite 取反与自定义 dpi。
 #[test]
 fn to_options_maps_all_args() {
     let cli = parse(&[
@@ -110,6 +116,8 @@ fn to_options_maps_all_args() {
         "jpg",
         "-q",
         "55",
+        "-d",
+        "144",
         "-o",
         "out",
         "-j",
@@ -130,6 +138,14 @@ fn to_options_maps_all_args() {
     assert_eq!(opts.output_dir, PathBuf::from("out"));
     assert!(!opts.overwrite);
     assert_eq!(opts.jobs, 3);
+    assert_eq!(opts.dpi, 144);
+}
+
+/// 未显式指定 --dpi 时默认 300。
+#[test]
+fn dpi_defaults_to_300() {
+    let cli = parse(&["pdf-img-dump", "-i", "case"]).expect("解析应成功");
+    let opts = parse_to_options(&cli.convert).expect("转换应成功");
     assert_eq!(opts.dpi, DEFAULT_DPI);
 }
 
