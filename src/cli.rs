@@ -11,10 +11,10 @@ use crate::error::{AppError, Result};
 #[command(
     name = "pdf-img-dump",
     version,
-    about = "把 PDF 转成 300dpi 彩色图片：模式 A 整页栅格化，模式 B 提取内嵌图片",
-    long_about = "把 PDF 转成 300dpi 彩色图片。\n\
-                  模式 A 按 300/72 缩放渲染每页为 RGB 图片，可输出 png、jpg 或 webp；\n\
-                  模式 B 提取页面内嵌的原始图片对象，保留原始编码并写入 300dpi 元数据。",
+    about = "把 PDF 按指定处理模式导出为图片：rasterize 整页栅格化，extract 提取内嵌图片",
+    long_about = "把 PDF 按指定处理模式导出为图片。\n\
+                  rasterize 按 300/72 缩放渲染每页为 RGB 图片，可输出 png、jpg 或 webp；\n\
+                  extract 提取页面内嵌的原始图片对象，保留原始编码并补写 300dpi 元数据。",
     after_help = "示例：\n\
                   pdf-img-dump -i case/2026-11-12_Statement.pdf\n\
                   pdf-img-dump -i case -r -m extract -o output\n\
@@ -68,7 +68,7 @@ pub struct ConvertArgs {
     )]
     pub mode: String,
 
-    /// 输出格式：jpg、png、webp，仅模式 A 有效
+    /// 输出格式：jpg、png、webp，仅 rasterize 模式有效
     #[arg(
         short = 'f',
         long = "format",

@@ -104,11 +104,11 @@ impl Default for PdfImgDumpServer {
 
 #[tool_router(router = tool_router)]
 impl PdfImgDumpServer {
-    /// 把 PDF 转为 300dpi 彩色图片。
+    /// 把 PDF 按指定处理模式导出为图片。
     #[tool(
         name = "convert_pdf",
-        description = "把单个 PDF 或目录中匹配的 PDF 转为 300dpi 彩色图片；\
-rasterize 模式整页栅格化为 jpg/png/webp，extract 模式按页序提取页面内嵌图片并保留原始编码。\
+        description = "把单个 PDF 或目录中匹配的 PDF 按指定处理模式导出为图片；\
+rasterize 模式整页栅格化为 jpg/png/webp（固定 300dpi），extract 模式按页序提取页面内嵌图片并保留原始编码。\
 返回每个文件的图片数、跳过数与错误，以及整批的 succeeded 与 failed。"
     )]
     async fn convert_pdf(&self, params: Parameters<ConvertPdfParams>) -> Result<String, String> {

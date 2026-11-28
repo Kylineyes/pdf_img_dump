@@ -6,9 +6,9 @@ use crate::error::{AppError, Result};
 /// 输出模式。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode {
-    /// 模式 A：整页栅格化。
+    /// rasterize：整页栅格化。
     Rasterize,
-    /// 模式 B：提取页面内嵌图片。
+    /// extract：提取页面内嵌图片。
     ExtractImages,
 }
 
@@ -23,7 +23,7 @@ impl Mode {
     }
 }
 
-/// 图片输出格式，仅模式 A 使用。
+/// 图片输出格式，仅 rasterize 模式使用。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OutputFormat {
     Jpg,

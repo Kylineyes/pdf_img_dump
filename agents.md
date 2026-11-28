@@ -1,7 +1,7 @@
 # agents.md
 
 ## 项目
-本仓库是 Rust 编写的 pdf_img_dump，提供 CLI 与 MCP，把 PDF 转为 300dpi 彩色图片。
+本仓库是 Rust 编写的 pdf_img_dump，提供 CLI 与 MCP，把 PDF 按指定处理模式导出为图片。
 
 ## 构建与产物
 所有编译中间产物必须留在工程目录内的 ./target，禁止外部构建。

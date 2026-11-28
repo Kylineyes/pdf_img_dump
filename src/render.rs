@@ -1,4 +1,4 @@
-// 模式 A：把 PDF 每页按目标 dpi 栅格化为图片，页级并行。
+// rasterize：把 PDF 每页按目标 dpi 栅格化为图片，页级并行。
 use std::path::Path;
 
 use pdfium_render::prelude::PdfRenderConfig;
@@ -29,7 +29,7 @@ fn resolve_threads(jobs: usize) -> usize {
     }
 }
 
-/// 处理模式 A 下的单个 PDF 文件，返回该文件的处理结果。
+/// 处理 rasterize 模式下的单个 PDF 文件，返回该文件的处理结果。
 pub fn render_file(
     pdf: &Path,
     password: Option<&str>,

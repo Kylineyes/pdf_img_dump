@@ -1,4 +1,4 @@
-// tests/extract.rs —— 模式 B 的原始编码判定与边界行为测试。
+// tests/extract.rs —— extract 模式的原始编码判定与边界行为测试。
 
 use pdf_img_dump::config::ConvertOptions;
 use pdf_img_dump::error::AppError;

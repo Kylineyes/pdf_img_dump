@@ -1,7 +1,7 @@
 # pdf_img_dump 实施计划（v0.1）
 
 ## 1. 目标
-提供 CLI 与 MCP 两种入口，把单个 PDF 或目录中匹配规则的 PDF 转成 300dpi 彩色图片；模式 A 整页栅格化，模式 B 提取内嵌图片。
+提供 CLI 与 MCP 两种入口，把单个 PDF 或目录中匹配规则的 PDF 按指定处理模式导出为图片；rasterize 整页栅格化，extract 提取内嵌图片。
 
 ## 2. 技术选型
 - PDF 渲染使用 pdfium-render 0.9.6，运行时动态加载 pdfium 动态库。
@@ -60,7 +60,7 @@ Cargo.toml 由 lead 建立并包含全部依赖。仅 engine 允许微调 pdfium
 - -r / --recursive 递归。
 - -p / --password 可选，作用于全部文件。
 - -m / --mode 取值 rasterize 或 extract，默认 rasterize。
-- -f / --format 取值 jpg、png、webp，默认 png，仅模式 A 有效。
+- -f / --format 取值 jpg、png、webp，默认 png，仅 rasterize 模式有效。
 - -q / --quality 1 到 100，默认 90，仅 jpg 有效。
 - -o / --output 默认 ./output。
 - --no-overwrite 已存在则跳过。
