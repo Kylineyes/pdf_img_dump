@@ -86,6 +86,16 @@ impl Default for ConvertOptions {
     }
 }
 
+/// 计算 rasterize 缩放系数：dpi 为 0 时按 PDF 原生比例 1:1，否则 dpi/72。
+pub fn scale_factor(dpi: u32) -> f32 {
+    if dpi == 0 { 1.0 } else { dpi as f32 / 72.0 }
+}
+
+/// 返回写入图片元数据的实际 dpi：0 表示保留原文件比例，按 PDF 默认的 72 处理。
+pub fn metadata_dpi(dpi: u32) -> u32 {
+    if dpi == 0 { 72 } else { dpi }
+}
+
 /// 单个 PDF 的处理结果。
 #[derive(Clone, Debug, Default)]
 pub struct FileResult {

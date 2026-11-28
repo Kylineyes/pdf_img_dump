@@ -62,7 +62,7 @@ Cargo.toml 由 lead 建立并包含全部依赖。仅 engine 允许微调 pdfium
 - -m / --mode 取值 rasterize 或 extract，默认 rasterize。
 - -f / --format 取值 jpg、png、webp，默认 png，仅 rasterize 模式有效。
 - -q / --quality 1 到 100，默认 90，仅 jpg 有效。
-- -d / --dpi 渲染分辨率，默认 300，72 表示与 PDF 页面尺寸 1:1，仅 rasterize 有效。
+- -d / --dpi 渲染分辨率，默认 300，0 表示保留 PDF 原生比例（等价 72dpi），仅 rasterize 有效。
 - -o / --output 默认 ./output。
 - --no-overwrite 已存在则跳过。
 - -j / --jobs 默认逻辑核数。

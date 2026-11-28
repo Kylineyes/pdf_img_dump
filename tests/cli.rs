@@ -141,6 +141,14 @@ fn to_options_maps_all_args() {
     assert_eq!(opts.dpi, 144);
 }
 
+/// dpi=0 允许出现，语义为保留 PDF 原生比例。
+#[test]
+fn dpi_zero_is_accepted() {
+    let cli = parse(&["pdf-img-dump", "-i", "case", "-d", "0"]).expect("解析应成功");
+    let opts = parse_to_options(&cli.convert).expect("转换应成功");
+    assert_eq!(opts.dpi, 0);
+}
+
 /// 未显式指定 --dpi 时默认 300。
 #[test]
 fn dpi_defaults_to_300() {

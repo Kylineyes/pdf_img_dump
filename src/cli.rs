@@ -88,13 +88,13 @@ pub struct ConvertArgs {
     )]
     pub quality: u8,
 
-    /// 渲染分辨率：300 表示 300dpi，72 表示与 PDF 页面尺寸 1:1，仅 rasterize 模式有效
+    /// 渲染分辨率：0 表示保留 PDF 原生比例（1 点 = 1 像素，等价 72dpi）；仅 rasterize 模式有效
     #[arg(
         short = 'd',
         long = "dpi",
         value_name = "DPI",
         default_value_t = DEFAULT_DPI,
-        value_parser = clap::value_parser!(u32).range(1..=2400)
+        value_parser = clap::value_parser!(u32).range(0..=2400)
     )]
     pub dpi: u32,
 
@@ -143,7 +143,7 @@ pub fn parse_to_options(args: &ConvertArgs) -> Result<ConvertOptions> {
     args.to_options()
 }
 
-/// 默认渲染分辨率 300dpi；72 表示与 PDF 页面尺寸 1:1。
+/// 默认渲染分辨率 300dpi；0 表示保留 PDF 原生比例（等价 72dpi）。
 pub const DEFAULT_DPI: u32 = 300;
 
 /// 解析并发数：0 表示自动取逻辑核数，其余原样返回。

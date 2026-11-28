@@ -4,7 +4,7 @@ use std::path::Path;
 use pdfium_render::prelude::PdfRenderConfig;
 use rayon::prelude::*;
 
-use crate::config::{ConvertOptions, FileResult, OutputFormat};
+use crate::config::{ConvertOptions, FileResult, OutputFormat, metadata_dpi, scale_factor};
 use crate::error::{AppError, Result};
 use crate::meta::{write_dpi_jpeg, write_dpi_png};
 use crate::naming::{image_filename, pad_width};
@@ -57,7 +57,7 @@ pub fn render_file(
 
     std::fs::create_dir_all(out_dir)?;
     let width = pad_width(page_count);
-    let scale = opts.dpi as f32 / 72.0;
+    let scale = scale_factor(opts.dpi);
     let ext = opts.format.ext();
 
     let pool = rayon::ThreadPoolBuilder::new()
@@ -91,8 +91,8 @@ pub fn render_file(
 
                 encode_image(&rgb, opts.format, opts.quality, &target).map_err(|e| e.to_string())?;
                 match opts.format {
-                    OutputFormat::Png => write_dpi_png(&target, opts.dpi).map_err(|e| e.to_string())?,
-                    OutputFormat::Jpg => write_dpi_jpeg(&target, opts.dpi).map_err(|e| e.to_string())?,
+                    OutputFormat::Png => write_dpi_png(&target, metadata_dpi(opts.dpi)).map_err(|e| e.to_string())?,
+                    OutputFormat::Jpg => write_dpi_jpeg(&target, metadata_dpi(opts.dpi)).map_err(|e| e.to_string())?,
                     OutputFormat::Webp => {}
                 }
                 Ok(PageOutcome::Written)
